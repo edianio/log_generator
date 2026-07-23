@@ -1,39 +1,56 @@
-<!--
-This README describes the package. If you publish this package to pub.dev,
-this README's contents appear on the landing page for your package.
+# log_generator
 
-For information about how to write a good package README, see the guide for
-[writing package pages](https://dart.dev/guides/libraries/writing-package-pages).
-
-For general information about developing packages, see the Dart guide for
-[creating packages](https://dart.dev/guides/libraries/create-library-packages)
-and the Flutter guide for
-[developing packages and plugins](https://flutter.dev/developing-packages).
--->
-
-TODO: Put a short description of the package here that helps potential users
-know whether this package might be useful for them.
+Pacote Flutter simples para logs coloridos no console, com suporte a tags, níveis e timestamps.
 
 ## Features
 
-TODO: List what your package can do. Maybe include images, gifs, or videos.
+- Logs coloridos via ANSI (`verbose`, `debug`, `info`, `warning`, `error`, `analytics`)
+- Logs com tag customizada (`withTag`)
+- Filtro por nível (`minLevel`)
+- Prefixo/sufixo e timestamp via `Printer`
+- Controle de habilitação (`enabled`, padrão `kDebugMode`)
+- `error` com `error` e `stackTrace` opcionais
+- Compatível com Web (sem `dart:io`)
 
 ## Getting started
 
-TODO: List prerequisites and provide or point to information on how to
-start using the package.
+Adicione a dependência no `pubspec.yaml`:
+
+```yaml
+dependencies:
+  log_generator:
+    path: ../log_generator # ou a origem do seu repositório
+```
 
 ## Usage
 
-TODO: Include short and useful examples for package users. Add longer examples
-to `/example` folder.
-
 ```dart
-const like = 'sample';
+import 'package:log_generator/log_generator.dart';
+
+final log = LogGenerator(
+  minLevel: LogLevel.info,
+  printer: const Printer(showTimestamp: true),
+);
+
+log.verbose('detalhe fino'); // filtrado se minLevel for info
+log.debug('estado interno');
+log.info('Aplicação iniciada');
+log.warning('Cache quase cheio');
+log.error('Falha ao salvar', error: e, stackTrace: st);
+log.analytics('screen_view: home');
+log.withTag(tag: 'Auth', object: 'Usuário autenticado');
+
+// Prefixo/sufixo customizados
+final decorated = LogGenerator(
+  printer: const Printer(start: '>> ', end: ' <<'),
+);
+decorated.info('mensagem');
+
+// Desligar logs explicitamente
+final silent = LogGenerator(enabled: false);
+silent.info('não aparece');
 ```
 
 ## Additional information
 
-TODO: Tell users more about the package: where to find more information, how to
-contribute to the package, how to file issues, what response they can expect
-from the package authors, and more.
+Issues e contribuições: [github.com/edianio/log_generator](https://github.com/edianio/log_generator).
