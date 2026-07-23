@@ -1,6 +1,6 @@
 # log_generator
 
-Pacote Flutter simples para logs coloridos no console, com suporte a tags, níveis e timestamps.
+Pacote Flutter para logs coloridos no console, com suporte opcional a Firebase Crashlytics e Analytics.
 
 ## Features
 
@@ -8,9 +8,11 @@ Pacote Flutter simples para logs coloridos no console, com suporte a tags, níve
 - Logs com tag customizada (`withTag`)
 - Filtro por nível (`minLevel`)
 - Prefixo/sufixo e timestamp via `Printer`
-- Controle de habilitação (`enabled`, padrão `kDebugMode`)
-- `error` com `error` e `stackTrace` opcionais
-- Compatível com Web (sem `dart:io`)
+- Controle de console (`enabled`, padrão `kDebugMode`)
+- `error` com `error`, `stackTrace` e `fatal` opcionais
+- Integração opcional com Crashlytics (breadcrumbs + `recordError`)
+- Integração opcional com Analytics (`logEvent`)
+- Compatível com Web no console (sem `dart:io`)
 
 ## Getting started
 
@@ -22,6 +24,19 @@ dependencies:
     path: ../log_generator # ou a origem do seu repositório
 ```
 
+No app consumidor, inicialize o Firebase e injete as instâncias:
+
+```dart
+import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:log_generator/log_generator.dart';
+
+final log = LogGenerator(
+  crashlytics: CrashlyticsRepository(FirebaseCrashlytics.instance),
+  analytics: AnalyticsRepository(FirebaseAnalytics.instance),
+);
+```
+
 ## Usage
 
 ```dart
@@ -30,25 +45,28 @@ import 'package:log_generator/log_generator.dart';
 final log = LogGenerator(
   minLevel: LogLevel.info,
   printer: const Printer(showTimestamp: true),
+  crashlytics: CrashlyticsRepository(FirebaseCrashlytics.instance),
+  analytics: AnalyticsRepository(FirebaseAnalytics.instance),
 );
 
 log.verbose('detalhe fino'); // filtrado se minLevel for info
 log.debug('estado interno');
-log.info('Aplicação iniciada');
+log.info('Aplicação iniciada'); // console + breadcrumb Crashlytics
 log.warning('Cache quase cheio');
-log.error('Falha ao salvar', error: e, stackTrace: st);
-log.analytics('screen_view: home');
+log.error('Falha ao salvar', error: e, stackTrace: st, fatal: false);
+log.analytics('login_success', parameters: {'method': 'email'});
 log.withTag(tag: 'Auth', object: 'Usuário autenticado');
 
-// Prefixo/sufixo customizados
-final decorated = LogGenerator(
-  printer: const Printer(start: '>> ', end: ' <<'),
-);
-decorated.info('mensagem');
+// Sem Firebase: só console
+final consoleOnly = LogGenerator();
+consoleOnly.info('ok');
 
-// Desligar logs explicitamente
-final silent = LogGenerator(enabled: false);
-silent.info('não aparece');
+// Desligar console (Crashlytics/Analytics continuam se injetados)
+final silentConsole = LogGenerator(
+  enabled: false,
+  crashlytics: CrashlyticsRepository(FirebaseCrashlytics.instance),
+);
+silentConsole.info('não aparece no console, mas vira breadcrumb');
 ```
 
 ## Additional information

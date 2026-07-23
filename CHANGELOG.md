@@ -1,3 +1,11 @@
+## 0.0.3
+
+* Integração opcional com Firebase Crashlytics e Analytics via repositórios injetáveis.
+* `CrashlyticsRepository` e `AnalyticsRepository` recebem as instâncias do app consumidor.
+* Breadcrumbs no Crashlytics para `verbose`/`debug`/`info`/`warning`/`withTag`.
+* `error` envia `recordError` (com `fatal` opcional).
+* `analytics(String name, {Map<String, Object>? parameters})` loga no console e chama `logEvent`.
+
 ## 0.0.2
 
 * Adiciona `LogLevel` com filtro via `minLevel`.

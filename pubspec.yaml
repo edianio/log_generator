@@ -1,6 +1,6 @@
 name: log_generator
-description: A simple Flutter package for colored console logging.
-version: 0.0.2
+description: Colored console logging with optional Firebase Crashlytics and Analytics.
+version: 0.0.3
 homepage: https://github.com/edianio/log_generator
 
 environment:
