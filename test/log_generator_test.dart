@@ -56,7 +56,7 @@ void main() {
 
   void Function() overridePrint(void Function() testFn) => () {
     final spec = ZoneSpecification(
-      print: (_, __, ___, String msg) {
+      print: (_, _, _, String msg) {
         log.add(msg);
       },
     );
