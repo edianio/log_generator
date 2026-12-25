@@ -8,8 +8,8 @@ environment:
   flutter: ">=3.47.9"
 
 dependencies:
-  firebase_analytics: ^12.6.1
-  firebase_crashlytics: ^5.4.1
+  firebase_analytics: ^13.2.0
+  firebase_crashlytics: ^6.2.0
   flutter:
     sdk: flutter
 
